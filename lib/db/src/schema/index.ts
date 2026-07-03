@@ -32,3 +32,4 @@ export * from "./tools";
 export * from "./payment-gateways";
 export * from "./payment-transactions";
 export * from "./admin-otp";
+export * from "./emergency-contacts";

@@ -129,9 +129,13 @@ export default function AdminSettingsPage() {
   });
 
   const heroFileRef = useRef<HTMLInputElement | null>(null);
+  const logoFileRef = useRef<HTMLInputElement | null>(null);
+  const faviconFileRef = useRef<HTMLInputElement | null>(null);
+  const footerLogoFileRef = useRef<HTMLInputElement | null>(null);
   const { uploadFile, isUploading } = useUpload({ getAuthToken: () => localStorage.getItem("auth_token") });
   const [hero, setHero] = useState({ imageUrl: "", overlayColor: "#0f172a", overlayOpacity: 40 });
   const [themeColors, setThemeColors] = useState(THEME_DEFAULTS);
+  const [branding, setBranding] = useState({ logoUrl: "", logoWidth: 32, logoHeight: 32, faviconUrl: "", footerLogoUrl: "" });
 
   useEffect(() => {
     if (appSettings) {
@@ -140,6 +144,13 @@ export default function AdminSettingsPage() {
         imageUrl: appSettings.heroImageUrl ?? "",
         overlayColor: appSettings.heroOverlayColor ?? "#0f172a",
         overlayOpacity: appSettings.heroOverlayOpacity ?? 40,
+      });
+      setBranding({
+        logoUrl: appSettings.siteLogoUrl ?? "",
+        logoWidth: appSettings.siteLogoWidth ?? 32,
+        logoHeight: appSettings.siteLogoHeight ?? 32,
+        faviconUrl: appSettings.faviconUrl ?? "",
+        footerLogoUrl: appSettings.footerLogoUrl ?? "",
       });
       setThemeColors({
         themeColorsEnabled: appSettings.themeColorsEnabled ?? false,
@@ -194,6 +205,42 @@ export default function AdminSettingsPage() {
       await updateAppSettings.mutateAsync({ data: { heroOverlayColor: hero.overlayColor, heroOverlayOpacity: hero.overlayOpacity } });
       toast({ title: "Homepage hero saved" });
     } catch { toast({ title: "Failed to save hero settings", variant: "destructive" }); }
+  };
+
+  async function handleBrandingImageSelect(e: React.ChangeEvent<HTMLInputElement>, field: "logoUrl" | "faviconUrl" | "footerLogoUrl", settingsKey: "siteLogoUrl" | "faviconUrl" | "footerLogoUrl", label: string) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      toast({ title: "Unsupported file", description: "Use JPG, PNG, or WEBP images.", variant: "destructive" });
+      return;
+    }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      toast({ title: "File too large", description: "Maximum image size is 5MB.", variant: "destructive" });
+      return;
+    }
+    try {
+      const res = await uploadFile(file);
+      if (!res) throw new Error("upload failed");
+      const saved = await updateAppSettings.mutateAsync({ data: { [settingsKey]: res.objectPath } });
+      setBranding(b => ({ ...b, [field]: (saved as Record<string, unknown>)[settingsKey] ?? "" }));
+      toast({ title: `${label} updated` });
+    } catch { toast({ title: `Failed to upload ${label.toLowerCase()}`, variant: "destructive" }); }
+  }
+
+  async function handleRemoveBrandingImage(field: "logoUrl" | "faviconUrl" | "footerLogoUrl", settingsKey: "siteLogoUrl" | "faviconUrl" | "footerLogoUrl", label: string) {
+    try {
+      await updateAppSettings.mutateAsync({ data: { [settingsKey]: "" } });
+      setBranding(b => ({ ...b, [field]: "" }));
+      toast({ title: `${label} removed` });
+    } catch { toast({ title: `Failed to remove ${label.toLowerCase()}`, variant: "destructive" }); }
+  }
+
+  const handleSaveLogoSize = async () => {
+    try {
+      await updateAppSettings.mutateAsync({ data: { siteLogoWidth: branding.logoWidth, siteLogoHeight: branding.logoHeight } });
+      toast({ title: "Logo size saved" });
+    } catch { toast({ title: "Failed to save logo size", variant: "destructive" }); }
   };
 
   const handleSaveNotice = async () => {
@@ -655,6 +702,99 @@ export default function AdminSettingsPage() {
               </div>
             </div>
             <Button onClick={handleSaveThemeColors} disabled={updateAppSettings.isPending}>Save Theme Colors</Button>
+          </CardContent>
+        </Card>
+
+        {/* Site Branding — Logo, Favicon, Footer Logo */}
+        <Card>
+          <CardHeader><CardTitle className="text-base flex items-center gap-2"><ImageIcon className="h-4 w-4 text-primary" />Site Branding</CardTitle></CardHeader>
+          <CardContent className="space-y-6">
+            <p className="text-xs text-muted-foreground">Manage the header logo, browser favicon, and footer logo. Leave any of these empty to keep the default QRX branding.</p>
+
+            {/* Header logo */}
+            <div className="space-y-3 pb-5 border-b">
+              <Label className="text-sm font-semibold">Header Logo</Label>
+              <div className="flex items-center gap-4">
+                <div className="h-16 w-16 rounded-lg border flex items-center justify-center bg-muted/30 shrink-0 overflow-hidden">
+                  {storageUrl(branding.logoUrl) ? (
+                    <img src={storageUrl(branding.logoUrl)} alt="Logo preview" style={{ width: branding.logoWidth, height: branding.logoHeight, objectFit: "contain" }} />
+                  ) : (
+                    <span className="text-xs text-muted-foreground">Default</span>
+                  )}
+                </div>
+                <div className="flex flex-col gap-2">
+                  <input ref={logoFileRef} type="file" accept="image/*" className="hidden" onChange={e => handleBrandingImageSelect(e, "logoUrl", "siteLogoUrl", "Logo")} />
+                  <div className="flex gap-2">
+                    <Button type="button" variant="outline" size="sm" disabled={isUploading} onClick={() => logoFileRef.current?.click()}>
+                      {isUploading ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <ImageIcon className="h-4 w-4 mr-1.5" />}
+                      {branding.logoUrl ? "Change Logo" : "Upload Logo"}
+                    </Button>
+                    {branding.logoUrl && (
+                      <Button type="button" variant="ghost" size="sm" className="text-destructive" onClick={() => handleRemoveBrandingImage("logoUrl", "siteLogoUrl", "Logo")}>Remove</Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2 max-w-md">
+                <div className="space-y-1.5">
+                  <Label className="text-xs">Width (px)</Label>
+                  <Input type="number" min={8} value={branding.logoWidth} onChange={e => setBranding(b => ({ ...b, logoWidth: Number(e.target.value) || 32 }))} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs">Height (px)</Label>
+                  <Input type="number" min={8} value={branding.logoHeight} onChange={e => setBranding(b => ({ ...b, logoHeight: Number(e.target.value) || 32 }))} />
+                </div>
+              </div>
+              <Button size="sm" onClick={handleSaveLogoSize} disabled={updateAppSettings.isPending}>Save Logo Size</Button>
+            </div>
+
+            {/* Favicon */}
+            <div className="space-y-3 pb-5 border-b">
+              <Label className="text-sm font-semibold">Favicon</Label>
+              <div className="flex items-center gap-4">
+                <div className="h-10 w-10 rounded-lg border flex items-center justify-center bg-muted/30 shrink-0 overflow-hidden">
+                  {storageUrl(branding.faviconUrl) ? (
+                    <img src={storageUrl(branding.faviconUrl)} alt="Favicon preview" className="h-6 w-6 object-contain" />
+                  ) : (
+                    <span className="text-[10px] text-muted-foreground">Default</span>
+                  )}
+                </div>
+                <input ref={faviconFileRef} type="file" accept="image/*" className="hidden" onChange={e => handleBrandingImageSelect(e, "faviconUrl", "faviconUrl", "Favicon")} />
+                <div className="flex gap-2">
+                  <Button type="button" variant="outline" size="sm" disabled={isUploading} onClick={() => faviconFileRef.current?.click()}>
+                    {isUploading ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <ImageIcon className="h-4 w-4 mr-1.5" />}
+                    {branding.faviconUrl ? "Change Favicon" : "Upload Favicon"}
+                  </Button>
+                  {branding.faviconUrl && (
+                    <Button type="button" variant="ghost" size="sm" className="text-destructive" onClick={() => handleRemoveBrandingImage("faviconUrl", "faviconUrl", "Favicon")}>Remove</Button>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Footer logo */}
+            <div className="space-y-3">
+              <Label className="text-sm font-semibold">Footer Logo</Label>
+              <div className="flex items-center gap-4">
+                <div className="h-14 w-14 rounded-lg border flex items-center justify-center bg-muted/30 shrink-0 overflow-hidden">
+                  {storageUrl(branding.footerLogoUrl) ? (
+                    <img src={storageUrl(branding.footerLogoUrl)} alt="Footer logo preview" className="h-10 w-10 object-contain" />
+                  ) : (
+                    <span className="text-xs text-muted-foreground">Default</span>
+                  )}
+                </div>
+                <input ref={footerLogoFileRef} type="file" accept="image/*" className="hidden" onChange={e => handleBrandingImageSelect(e, "footerLogoUrl", "footerLogoUrl", "Footer logo")} />
+                <div className="flex gap-2">
+                  <Button type="button" variant="outline" size="sm" disabled={isUploading} onClick={() => footerLogoFileRef.current?.click()}>
+                    {isUploading ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <ImageIcon className="h-4 w-4 mr-1.5" />}
+                    {branding.footerLogoUrl ? "Change Logo" : "Upload Logo"}
+                  </Button>
+                  {branding.footerLogoUrl && (
+                    <Button type="button" variant="ghost" size="sm" className="text-destructive" onClick={() => handleRemoveBrandingImage("footerLogoUrl", "footerLogoUrl", "Footer logo")}>Remove</Button>
+                  )}
+                </div>
+              </div>
+            </div>
           </CardContent>
         </Card>
 

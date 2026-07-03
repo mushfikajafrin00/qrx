@@ -6,7 +6,7 @@ import {
   Stethoscope, LogOut, Menu, LayoutDashboard, Users, Calendar, Settings, 
   ClipboardPlus, Activity, MapPin, List, Building, CreditCard, Image as ImageIcon,
   Bell, UserCheck, MessageSquare, Clock, Star, Mail, FileText, Sun, Moon, Languages,
-  ArrowLeft, Pill, ShieldCheck, ClipboardList, Megaphone, Database, Newspaper, Link2, Monitor, ShoppingBag, SlidersHorizontal, Wrench
+  ArrowLeft, Pill, ShieldCheck, ClipboardList, Megaphone, Database, Newspaper, Link2, Monitor, ShoppingBag, SlidersHorizontal, Wrench, PhoneCall
 } from "lucide-react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -145,6 +145,7 @@ export function DashboardLayout({ children, role, hideSidebar = false }: Dashboa
     { name: "Payment Gateways", href: "/admin/payment-gateways", icon: CreditCard },
     { name: "Shop Management", href: "/admin/shop", icon: ShoppingBag },
     { name: "Tools Management", href: "/admin/tools", icon: Wrench },
+    { name: "Emergency Contacts", href: "/admin/emergency-contacts", icon: PhoneCall },
   ];
 
   const navItems = role === "doctor" ? doctorNavItems : role === "assistant" ? assistantNavItems : adminNavItems;

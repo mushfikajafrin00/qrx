@@ -38,6 +38,11 @@ function serialize(settings: typeof appSettingsTable.$inferSelect) {
     doctorCardLight: settings.doctorCardLight ?? null,
     doctorCardDark: settings.doctorCardDark ?? null,
     shopEnabled: settings.shopEnabled ?? true,
+    siteLogoUrl: settings.siteLogoUrl ?? null,
+    siteLogoWidth: settings.siteLogoWidth ?? 32,
+    siteLogoHeight: settings.siteLogoHeight ?? 32,
+    faviconUrl: settings.faviconUrl ?? null,
+    footerLogoUrl: settings.footerLogoUrl ?? null,
   };
 }
 
@@ -68,9 +73,12 @@ router.put("/admin/app-settings", async (req, res): Promise<void> => {
   if (typeof req.body.shopEnabled === "boolean") updates.shopEnabled = req.body.shopEnabled;
   for (const key of [
     "themePrimaryLight", "themePrimaryDark", "themeBgLight", "themeBgDark", "doctorCardLight", "doctorCardDark",
+    "siteLogoUrl", "faviconUrl", "footerLogoUrl",
   ] as const) {
     if (req.body[key] !== undefined) updates[key] = req.body[key] || null;
   }
+  if (typeof req.body.siteLogoWidth === "number") updates.siteLogoWidth = Math.max(8, Math.round(req.body.siteLogoWidth));
+  if (typeof req.body.siteLogoHeight === "number") updates.siteLogoHeight = Math.max(8, Math.round(req.body.siteLogoHeight));
 
   const [settings] = await db.update(appSettingsTable).set(updates)
     .where(eq(appSettingsTable.id, current.id)).returning();

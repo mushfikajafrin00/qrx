@@ -1,12 +1,13 @@
-import { ReactNode } from "react";
+import { ReactNode, useEffect } from "react";
 import { Link } from "wouter";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useListMenuItems, useGetAppSettings } from "@workspace/api-client-react";
 import type { MenuItem } from "@workspace/api-client-react";
-import { Stethoscope, User, LogOut, Menu, ShoppingCart, Sun, Moon, UserPlus, Languages } from "lucide-react";
+import { Stethoscope, User, LogOut, Menu, ShoppingCart, Sun, Moon, UserPlus, Languages, PhoneCall } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { storageUrl } from "@/lib/storage";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -36,6 +37,22 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   const { data: menuItems } = useListMenuItems();
   const { data: appSettings } = useGetAppSettings();
   const shopEnabled = appSettings?.shopEnabled !== false;
+  const logoUrl = storageUrl(appSettings?.siteLogoUrl);
+  const logoWidth = appSettings?.siteLogoWidth ?? 32;
+  const logoHeight = appSettings?.siteLogoHeight ?? 32;
+  const footerLogoUrl = storageUrl(appSettings?.footerLogoUrl) ?? logoUrl;
+
+  useEffect(() => {
+    const faviconUrl = storageUrl(appSettings?.faviconUrl);
+    if (!faviconUrl) return;
+    let link = document.querySelector<HTMLLinkElement>("link[rel~='icon']");
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "icon";
+      document.head.appendChild(link);
+    }
+    link.href = faviconUrl;
+  }, [appSettings?.faviconUrl]);
 
   const toggleLang = () => setLang(lang === "en" ? "bn" : "en");
 
@@ -50,6 +67,9 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       {shopEnabled && <Link href="/shop" className="text-sm font-medium text-foreground hover:text-primary transition-colors">{t("shop")}</Link>}
       <Link href="/track" className="text-sm font-medium text-foreground hover:text-primary transition-colors">{t("trackQueue")}</Link>
       <Link href="/track-order" className="text-sm font-medium text-foreground hover:text-primary transition-colors">Track Order</Link>
+      <Link href="/emergency" className="text-sm font-medium text-red-600 hover:text-red-700 transition-colors flex items-center gap-1">
+        <PhoneCall className="h-3.5 w-3.5" />Emergency
+      </Link>
       <Link href="/blog" className="text-sm font-medium text-foreground hover:text-primary transition-colors">{t("blog")}</Link>
       <Link href="/doctor-register" className="text-sm font-medium text-foreground hover:text-primary transition-colors">{t("forDoctors")}</Link>
       {headerItems.map(item => (
@@ -83,12 +103,16 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               </SheetContent>
             </Sheet>
             <Link href="/" className="flex items-center gap-2">
-              <Stethoscope className="h-6 w-6 text-primary" />
+              {logoUrl ? (
+                <img src={logoUrl} alt="Logo" style={{ width: logoWidth, height: logoHeight, objectFit: "contain" }} />
+              ) : (
+                <Stethoscope className="h-6 w-6 text-primary" />
+              )}
               <span className="font-bold text-lg hidden sm:inline-block">QRX</span>
             </Link>
           </div>
 
-          <nav className="hidden md:flex items-center gap-6">
+          <nav className="hidden md:flex items-center gap-6 flex-wrap">
             <NavLinks />
           </nav>
 
@@ -173,7 +197,11 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row justify-between items-center gap-6 mb-6">
             <div className="flex items-center gap-2">
-              <Stethoscope className="h-6 w-6 text-primary" />
+              {footerLogoUrl ? (
+                <img src={footerLogoUrl} alt="Logo" style={{ width: logoWidth, height: logoHeight, objectFit: "contain" }} />
+              ) : (
+                <Stethoscope className="h-6 w-6 text-primary" />
+              )}
               <span className="font-bold text-lg">QRX</span>
               <span className="text-xs text-muted-foreground">QRX.COM.BD</span>
             </div>

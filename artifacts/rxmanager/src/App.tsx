@@ -67,11 +67,13 @@ import AdminMenuPage from "@/pages/admin/AdminMenuPage";
 import AdminCalculatorsPage from "@/pages/admin/AdminCalculatorsPage";
 import AdminShopPage from "@/pages/admin/AdminShopPage";
 import AdminToolsPage from "@/pages/admin/AdminToolsPage";
+import AdminEmergencyContactsPage from "@/pages/admin/AdminEmergencyContactsPage";
 import DoctorToolsPage from "@/pages/doctor/DoctorToolsPage";
 import DoctorToolViewPage from "@/pages/doctor/DoctorToolViewPage";
 import PaymentResultPage from "@/pages/PaymentResultPage";
 import TrackOrderPage from "@/pages/TrackOrderPage";
 import ToolsPage from "@/pages/ToolsPage";
+import EmergencyContactsPage from "@/pages/EmergencyContactsPage";
 import ToolsCalculatorPage from "@/pages/ToolsCalculatorPage";
 import PatientDashboardPage from "@/pages/patient/PatientDashboardPage";
 import PatientAppointmentsPage from "@/pages/patient/PatientAppointmentsPage";
@@ -112,6 +114,7 @@ function Router() {
       <Route path="/queue-display" component={QueueDisplayPage} />
       <Route path="/verify/:ref" component={VerifyPrescriptionPage} />
       <Route path="/blog" component={BlogListPage} />
+      <Route path="/emergency" component={EmergencyContactsPage} />
       <Route path="/blog/:slug" component={BlogPostPage} />
 
       {/* Shop — guarded by shopEnabled setting */}
@@ -172,6 +175,7 @@ function Router() {
       <Route path="/admin/calculators" component={AdminCalculatorsPage} />
       <Route path="/admin/shop" component={AdminShopPage} />
       <Route path="/admin/tools" component={AdminToolsPage} />
+      <Route path="/admin/emergency-contacts" component={AdminEmergencyContactsPage} />
 
       {/* Patient Portal */}
       <Route path="/patient/dashboard" component={PatientDashboardPage} />

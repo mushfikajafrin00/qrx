@@ -38,6 +38,7 @@ import slidersRouter from "./sliders";
 import toolsRouter from "./tools";
 import paymentGatewaysRouter from "./payment-gateways";
 import paymentCheckoutRouter from "./payment-checkout";
+import emergencyContactsRouter from "./emergency-contacts";
 
 const router: IRouter = Router();
 
@@ -80,5 +81,6 @@ router.use(slidersRouter);
 router.use(toolsRouter);
 router.use(paymentGatewaysRouter);
 router.use(paymentCheckoutRouter);
+router.use(emergencyContactsRouter);
 
 export default router;

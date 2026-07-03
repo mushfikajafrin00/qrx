@@ -53,6 +53,13 @@ export const appSettingsTable = pgTable("app_settings", {
   admin2faOtpExpiryMinutes: integer("admin_2fa_otp_expiry_minutes").notNull().default(10),
   admin2faMobileApiUrl: text("admin_2fa_mobile_api_url"),
   admin2faMobileApiKey: text("admin_2fa_mobile_api_key"),
+  // Site branding — logo, favicon, footer logo (admin-managed). Object storage
+  // paths; null = fall back to the built-in QRX wordmark/icon.
+  siteLogoUrl: text("site_logo_url"),
+  siteLogoWidth: integer("site_logo_width").notNull().default(32),
+  siteLogoHeight: integer("site_logo_height").notNull().default(32),
+  faviconUrl: text("favicon_url"),
+  footerLogoUrl: text("footer_logo_url"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });
 
