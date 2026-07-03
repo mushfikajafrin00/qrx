@@ -11,8 +11,7 @@ import {
   Ambulance, Wind, Droplet, Stethoscope, FlaskConical, Building2,
   Phone, ShieldCheck, Star, MapPin, Flag, Loader2, Search,
 } from "lucide-react";
-
-const BD_DIVISIONS = ["Dhaka", "Chattogram", "Rajshahi", "Khulna", "Barishal", "Sylhet", "Rangpur", "Mymensingh"];
+import { BD_DIVISIONS, districtsForDivision } from "@/lib/bd-locations";
 
 const CATEGORY_ICONS: Record<string, typeof Ambulance> = {
   ambulance: Ambulance, oxygen: Wind, blood_donor: Droplet,
@@ -119,11 +118,11 @@ export default function EmergencyContactsPage() {
 
   return (
     <PublicLayout>
-      <section className="bg-gradient-to-br from-red-600 to-red-700 text-white py-10 sm:py-14">
+      <section className="bg-gradient-to-br from-primary/10 via-background to-secondary/10 py-10 sm:py-14">
         <div className="container mx-auto px-4 text-center">
-          <Badge className="mb-3 bg-white/15 text-white border-white/30">24/7 Emergency Help</Badge>
+          <Badge className="mb-3 bg-red-100 text-red-700 border-red-200 gap-1.5"><Ambulance className="h-3.5 w-3.5" />24/7 Emergency Help</Badge>
           <h1 className="text-2xl sm:text-4xl font-bold mb-3">Emergency Contact Directory</h1>
-          <p className="text-red-50/90 text-sm sm:text-base max-w-2xl mx-auto">
+          <p className="text-muted-foreground text-sm sm:text-base max-w-2xl mx-auto">
             Find ambulances, oxygen suppliers, blood donors, emergency doctors, and hospital contacts near you — one tap to call.
           </p>
         </div>
@@ -140,14 +139,20 @@ export default function EmergencyContactsPage() {
                   {EMERGENCY_CATEGORIES.map(c => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
                 </SelectContent>
               </Select>
-              <Select value={division} onValueChange={setDivision}>
+              <Select value={division} onValueChange={v => { setDivision(v); setDistrict(""); }}>
                 <SelectTrigger className="w-full sm:w-44"><SelectValue placeholder="Division" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Divisions</SelectItem>
                   {BD_DIVISIONS.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
                 </SelectContent>
               </Select>
-              <Input value={district} onChange={e => setDistrict(e.target.value)} placeholder="District" className="w-full sm:w-40" />
+              <Select value={district || "all"} onValueChange={v => setDistrict(v === "all" ? "" : v)} disabled={division === "all"}>
+                <SelectTrigger className="w-full sm:w-40"><SelectValue placeholder="District" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Districts</SelectItem>
+                  {districtsForDivision(division === "all" ? null : division).map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                </SelectContent>
+              </Select>
               <div className="relative flex-1 min-w-[160px]">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                 <Input value={area} onChange={e => setArea(e.target.value)} placeholder="Search area..." className="pl-8" />
