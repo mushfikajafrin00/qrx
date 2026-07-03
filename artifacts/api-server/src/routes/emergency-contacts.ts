@@ -83,13 +83,14 @@ router.get("/admin/emergency-contacts/:id/reports", async (req, res): Promise<vo
 // ---- PUBLIC ----
 
 router.get("/emergency-contacts", async (req, res): Promise<void> => {
-  const { category, country, division, district, area } = req.query as Record<string, string>;
+  const { category, country, division, district, upazila, area } = req.query as Record<string, string>;
   let contacts = await db.select().from(emergencyContactsTable).where(eq(emergencyContactsTable.isActive, true));
 
   if (category && category !== "all") contacts = contacts.filter(c => c.category === category);
   if (country && country !== "all") contacts = contacts.filter(c => c.country === country);
   if (division && division !== "all") contacts = contacts.filter(c => c.division === division);
   if (district && district !== "all") contacts = contacts.filter(c => c.district === district);
+  if (upazila && upazila !== "all") contacts = contacts.filter(c => c.upazila === upazila);
   if (area) {
     const q = area.toLowerCase();
     contacts = contacts.filter(c => (c.area ?? "").toLowerCase().includes(q));

@@ -64,6 +64,7 @@ export interface PublicEmergencyFilters {
   country?: string;
   division?: string;
   district?: string;
+  upazila?: string;
   area?: string;
 }
 
@@ -75,6 +76,7 @@ export function usePublicEmergencyContacts(filters?: PublicEmergencyFilters) {
   if (filters?.country) qs.set("country", filters.country);
   if (filters?.division) qs.set("division", filters.division);
   if (filters?.district) qs.set("district", filters.district);
+  if (filters?.upazila) qs.set("upazila", filters.upazila);
   if (filters?.area) qs.set("area", filters.area);
   const q = qs.toString();
   return useQuery<EmergencyContact[]>({

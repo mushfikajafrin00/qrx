@@ -11,7 +11,7 @@ import {
   Ambulance, Wind, Droplet, Stethoscope, FlaskConical, Building2,
   Phone, ShieldCheck, Star, MapPin, Flag, Loader2, Search,
 } from "lucide-react";
-import { BD_DIVISIONS, districtsForDivision } from "@/lib/bd-locations";
+import { BD_DIVISIONS, districtsForDivision, upazilasForDistrict } from "@/lib/bd-locations";
 
 const CATEGORY_ICONS: Record<string, typeof Ambulance> = {
   ambulance: Ambulance, oxygen: Wind, blood_donor: Droplet,
@@ -88,6 +88,7 @@ export default function EmergencyContactsPage() {
   const [category, setCategory] = useState("all");
   const [division, setDivision] = useState("all");
   const [district, setDistrict] = useState("");
+  const [upazila, setUpazila] = useState("");
   const [area, setArea] = useState("");
   const [nearMeOnly, setNearMeOnly] = useState(false);
   const [myLocation, setMyLocation] = useState<{ lat: number; lon: number } | null>(null);
@@ -97,6 +98,7 @@ export default function EmergencyContactsPage() {
     category: category === "all" ? undefined : category,
     division: division === "all" ? undefined : division,
     district: district || undefined,
+    upazila: upazila || undefined,
     area: area || undefined,
   });
 
@@ -139,18 +141,25 @@ export default function EmergencyContactsPage() {
                   {EMERGENCY_CATEGORIES.map(c => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
                 </SelectContent>
               </Select>
-              <Select value={division} onValueChange={v => { setDivision(v); setDistrict(""); }}>
+              <Select value={division} onValueChange={v => { setDivision(v); setDistrict(""); setUpazila(""); }}>
                 <SelectTrigger className="w-full sm:w-44"><SelectValue placeholder="Division" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Divisions</SelectItem>
                   {BD_DIVISIONS.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
                 </SelectContent>
               </Select>
-              <Select value={district || "all"} onValueChange={v => setDistrict(v === "all" ? "" : v)} disabled={division === "all"}>
+              <Select value={district || "all"} onValueChange={v => { setDistrict(v === "all" ? "" : v); setUpazila(""); }} disabled={division === "all"}>
                 <SelectTrigger className="w-full sm:w-40"><SelectValue placeholder="District" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Districts</SelectItem>
                   {districtsForDivision(division === "all" ? null : division).map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <Select value={upazila || "all"} onValueChange={v => setUpazila(v === "all" ? "" : v)} disabled={!district}>
+                <SelectTrigger className="w-full sm:w-40"><SelectValue placeholder="Upazila" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Upazilas</SelectItem>
+                  {upazilasForDistrict(district).map(u => <SelectItem key={u} value={u}>{u}</SelectItem>)}
                 </SelectContent>
               </Select>
               <div className="relative flex-1 min-w-[160px]">

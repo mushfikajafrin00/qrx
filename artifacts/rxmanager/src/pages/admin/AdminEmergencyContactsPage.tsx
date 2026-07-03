@@ -15,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { Ambulance, Pencil, Trash2, Plus, X, ShieldCheck, Star, Phone, AlertTriangle } from "lucide-react";
-import { BD_DIVISIONS, districtsForDivision } from "@/lib/bd-locations";
+import { BD_DIVISIONS, districtsForDivision, upazilasForDistrict } from "@/lib/bd-locations";
 
 const EMPTY = {
   category: "ambulance", name: "", mobileNumber: "", driverName: "", vehicleNumber: "",
@@ -133,7 +133,7 @@ export default function AdminEmergencyContactsPage() {
                 </div>
                 <div className="space-y-1.5">
                   <Label>District</Label>
-                  <Select value={form.district || "none"} onValueChange={v => setForm(f => ({ ...f, district: v === "none" ? "" : v }))} disabled={!form.division}>
+                  <Select value={form.district || "none"} onValueChange={v => setForm(f => ({ ...f, district: v === "none" ? "" : v, upazila: "" }))} disabled={!form.division}>
                     <SelectTrigger><SelectValue placeholder={form.division ? "Select district" : "Select division first"} /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="none">Not set</SelectItem>
@@ -141,7 +141,16 @@ export default function AdminEmergencyContactsPage() {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-1.5"><Label>Upazila</Label><Input value={form.upazila} onChange={e => setForm(f => ({ ...f, upazila: e.target.value }))} /></div>
+                <div className="space-y-1.5">
+                  <Label>Upazila</Label>
+                  <Select value={form.upazila || "none"} onValueChange={v => setForm(f => ({ ...f, upazila: v === "none" ? "" : v }))} disabled={!form.district}>
+                    <SelectTrigger><SelectValue placeholder={form.district ? "Select upazila" : "Select district first"} /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">Not set</SelectItem>
+                      {upazilasForDistrict(form.district).map(u => <SelectItem key={u} value={u}>{u}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
                 <div className="space-y-1.5"><Label>Area</Label><Input value={form.area} onChange={e => setForm(f => ({ ...f, area: e.target.value }))} placeholder="e.g. Dhanmondi" /></div>
                 <div className="space-y-1.5">
                   <Label>Availability</Label>
