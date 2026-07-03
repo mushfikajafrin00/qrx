@@ -1,0 +1,49 @@
+import { createHmac, timingSafeEqual } from "crypto";
+
+// Auth tokens are HMAC-signed so a forged userId cannot impersonate another user.
+// Format: base64url(`userId:role:ts`) + "." + base64url(HMAC-SHA256(payload, SESSION_SECRET)).
+// The persisted role/doctorId is always re-read from the DB; the token's role claim is
+// only a hint. Without a valid signature the token is rejected (fail closed).
+
+const SECRET = process.env.SESSION_SECRET || "";
+
+function sign(payload: string): string {
+  return createHmac("sha256", SECRET).update(payload).digest("base64url");
+}
+
+export function createAuthToken(userId: number, role: string): string {
+  const payload = Buffer.from(`${userId}:${role}:${Date.now()}`).toString("base64url");
+  return `${payload}.${sign(payload)}`;
+}
+
+export interface TokenClaims {
+  userId: number;
+  role: string;
+  ts: number;
+}
+
+export function verifyAuthToken(auth: string | undefined): TokenClaims | null {
+  if (!auth || !SECRET) return null;
+  const raw = auth.replace("Bearer ", "").trim();
+  const dot = raw.lastIndexOf(".");
+  if (dot <= 0) return null;
+  const payload = raw.slice(0, dot);
+  const sig = raw.slice(dot + 1);
+  const expected = sign(payload);
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  try {
+    const [idRaw, role, tsRaw] = Buffer.from(payload, "base64url").toString().split(":");
+    const userId = parseInt(idRaw);
+    if (!userId) return null;
+    return { userId, role: role ?? "", ts: parseInt(tsRaw) || 0 };
+  } catch {
+    return null;
+  }
+}
+
+// Convenience for the many call sites that only need the authenticated userId.
+export function getUserIdFromAuth(auth: string | undefined): number | null {
+  return verifyAuthToken(auth)?.userId ?? null;
+}
