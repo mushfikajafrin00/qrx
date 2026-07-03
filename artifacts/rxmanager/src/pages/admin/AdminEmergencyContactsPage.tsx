@@ -15,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { Ambulance, Pencil, Trash2, Plus, X, ShieldCheck, Star, Phone, AlertTriangle } from "lucide-react";
-import { BD_DIVISIONS, districtsForDivision, upazilasForDistrict } from "@/lib/bd-locations";
+import { COUNTRIES, BD_DIVISIONS, districtsForDivision, upazilasForDistrict } from "@/lib/bd-locations";
 
 const EMPTY = {
   category: "ambulance", name: "", mobileNumber: "", driverName: "", vehicleNumber: "",
@@ -36,6 +36,7 @@ export default function AdminEmergencyContactsPage() {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(EMPTY);
   const [filterCategory, setFilterCategory] = useState("all");
+  const isBangladesh = (form.country || "Bangladesh") === "Bangladesh";
 
   const openCreate = () => { setEditing(null); setForm(EMPTY); setShowForm(true); };
   const openEdit = (c: EmergencyContact) => {
@@ -61,7 +62,8 @@ export default function AdminEmergencyContactsPage() {
       name: form.name.trim(), mobileNumber: form.mobileNumber.trim(),
       driverName: form.driverName.trim() || null,
       vehicleNumber: form.vehicleNumber.trim() || null,
-      division: form.division || null, district: form.district.trim() || null,
+      country: form.country || "Bangladesh",
+      division: form.division.trim() || null, district: form.district.trim() || null,
       upazila: form.upazila.trim() || null, area: form.area.trim() || null,
       notes: form.notes.trim() || null,
     };
@@ -120,37 +122,57 @@ export default function AdminEmergencyContactsPage() {
                     <div className="space-y-1.5"><Label>Vehicle Number</Label><Input value={form.vehicleNumber} onChange={e => setForm(f => ({ ...f, vehicleNumber: e.target.value }))} /></div>
                   </>
                 )}
-                <div className="space-y-1.5"><Label>Country</Label><Input value={form.country} onChange={e => setForm(f => ({ ...f, country: e.target.value }))} /></div>
                 <div className="space-y-1.5">
-                  <Label>Division</Label>
-                  <Select value={form.division || "none"} onValueChange={v => setForm(f => ({ ...f, division: v === "none" ? "" : v, district: "" }))}>
-                    <SelectTrigger><SelectValue placeholder="Select division" /></SelectTrigger>
+                  <Label>Country</Label>
+                  <Select
+                    value={form.country || "Bangladesh"}
+                    onValueChange={v => setForm(f => ({ ...f, country: v, division: "", district: "", upazila: "" }))}
+                  >
+                    <SelectTrigger><SelectValue placeholder="Select country" /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="none">Not set</SelectItem>
-                      {BD_DIVISIONS.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                      {COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-1.5">
-                  <Label>District</Label>
-                  <Select value={form.district || "none"} onValueChange={v => setForm(f => ({ ...f, district: v === "none" ? "" : v, upazila: "" }))} disabled={!form.division}>
-                    <SelectTrigger><SelectValue placeholder={form.division ? "Select district" : "Select division first"} /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none">Not set</SelectItem>
-                      {districtsForDivision(form.division).map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-1.5">
-                  <Label>Upazila</Label>
-                  <Select value={form.upazila || "none"} onValueChange={v => setForm(f => ({ ...f, upazila: v === "none" ? "" : v }))} disabled={!form.district}>
-                    <SelectTrigger><SelectValue placeholder={form.district ? "Select upazila" : "Select district first"} /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none">Not set</SelectItem>
-                      {upazilasForDistrict(form.district).map(u => <SelectItem key={u} value={u}>{u}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div>
+                {isBangladesh ? (
+                  <>
+                    <div className="space-y-1.5">
+                      <Label>Division</Label>
+                      <Select value={form.division || "none"} onValueChange={v => setForm(f => ({ ...f, division: v === "none" ? "" : v, district: "" }))}>
+                        <SelectTrigger><SelectValue placeholder="Select division" /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">Not set</SelectItem>
+                          {BD_DIVISIONS.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>District</Label>
+                      <Select value={form.district || "none"} onValueChange={v => setForm(f => ({ ...f, district: v === "none" ? "" : v, upazila: "" }))} disabled={!form.division}>
+                        <SelectTrigger><SelectValue placeholder={form.division ? "Select district" : "Select division first"} /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">Not set</SelectItem>
+                          {districtsForDivision(form.division).map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>Upazila</Label>
+                      <Select value={form.upazila || "none"} onValueChange={v => setForm(f => ({ ...f, upazila: v === "none" ? "" : v }))} disabled={!form.district}>
+                        <SelectTrigger><SelectValue placeholder={form.district ? "Select upazila" : "Select district first"} /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">Not set</SelectItem>
+                          {upazilasForDistrict(form.district).map(u => <SelectItem key={u} value={u}>{u}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="space-y-1.5"><Label>State / Region</Label><Input value={form.division} onChange={e => setForm(f => ({ ...f, division: e.target.value }))} placeholder="e.g. California" /></div>
+                    <div className="space-y-1.5"><Label>City</Label><Input value={form.district} onChange={e => setForm(f => ({ ...f, district: e.target.value }))} placeholder="e.g. Los Angeles" /></div>
+                  </>
+                )}
                 <div className="space-y-1.5"><Label>Area</Label><Input value={form.area} onChange={e => setForm(f => ({ ...f, area: e.target.value }))} placeholder="e.g. Dhanmondi" /></div>
                 <div className="space-y-1.5">
                   <Label>Availability</Label>

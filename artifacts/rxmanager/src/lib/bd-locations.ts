@@ -2,6 +2,12 @@
  * Bangladesh administrative divisions, districts, and upazilas, for cascading
  * location pickers in the Emergency Contact Directory (admin form + public filters).
  */
+export const COUNTRIES = [
+  "Bangladesh", "India", "Pakistan", "Nepal", "Bhutan", "Sri Lanka", "Myanmar",
+  "Saudi Arabia", "United Arab Emirates", "Qatar", "Kuwait", "Oman", "Bahrain",
+  "Malaysia", "Singapore", "United Kingdom", "United States", "Canada", "Australia", "Other",
+] as const;
+
 export const BD_DIVISIONS = ["Dhaka", "Chattogram", "Rajshahi", "Khulna", "Barishal", "Sylhet", "Rangpur", "Mymensingh"] as const;
 
 export const BD_DISTRICTS_BY_DIVISION: Record<string, string[]> = {
