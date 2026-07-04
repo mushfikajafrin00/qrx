@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
-import { useRegisterDoctor, useListDepartments, useListSpecialties, useListLocations } from "@workspace/api-client-react";
+import { useRegisterDoctor, useListDepartments, useListSpecialties, useListLocations, useLogin, usePayDoctorSubscriptionSslcommerz } from "@workspace/api-client-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -27,12 +27,16 @@ const MONTH_OPTIONS = [1, 2, 3, 6, 12];
 export default function DoctorRegisterPage() {
   const { toast } = useToast();
   const registerMutation = useRegisterDoctor();
+  const loginMutation = useLogin();
+  const payWithSslcommerz = usePayDoctorSubscriptionSslcommerz();
   const { data: departments } = useListDepartments();
   const { data: specialties } = useListSpecialties({ departmentId: undefined });
   const { data: locations } = useListLocations();
   const [success, setSuccess] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [selectedMonths, setSelectedMonths] = useState(1);
+  const [redirectingToPay, setRedirectingToPay] = useState(false);
+  const [payFallback, setPayFallback] = useState(false);
 
   const [form, setForm] = useState({
     name: "", email: "", password: "", phone: "", degree: "",
@@ -55,6 +59,25 @@ export default function DoctorRegisterPage() {
   const { fee: monthlyFee, label } = calcSubscriptionFee(years);
   const totalPayable = monthlyFee > 0 ? monthlyFee * selectedMonths : 0;
   const isFree = monthlyFee === 0;
+
+  const initiatePayment = async () => {
+    setRedirectingToPay(true);
+    try {
+      const loginResult = await loginMutation.mutateAsync({ data: { email: form.email, password: form.password } });
+      const token = (loginResult as { token?: string | null }).token;
+      if (!token) throw new Error("Login after registration did not return a token");
+      localStorage.setItem("auth_token", token);
+      const payRes = await payWithSslcommerz.mutateAsync({ data: { months: selectedMonths } });
+      if (payRes.url) {
+        window.location.href = payRes.url;
+        return;
+      }
+      throw new Error("Payment gateway did not return a redirect URL");
+    } catch {
+      setPayFallback(true);
+      setRedirectingToPay(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -84,6 +107,9 @@ export default function DoctorRegisterPage() {
         }
       });
       setSuccess(true);
+      if (totalPayable > 0) {
+        await initiatePayment();
+      }
     } catch {
       toast({ title: "Registration failed", description: "Please check your details and try again.", variant: "destructive" });
     }
@@ -115,13 +141,28 @@ export default function DoctorRegisterPage() {
                   <span>Total Payable</span>
                   <span className="text-primary text-xl">৳{totalPayable}</span>
                 </div>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Please pay after admin approval to activate your listing.
-                </p>
+                {redirectingToPay && (
+                  <p className="text-sm text-primary font-medium mt-2">Redirecting you to secure payment…</p>
+                )}
+                {payFallback && (
+                  <div className="mt-2 space-y-2">
+                    <p className="text-xs text-destructive">
+                      We couldn't start the online payment automatically. You can try again, or pay later after admin approval by logging in and visiting My Profile.
+                    </p>
+                    <Button size="sm" onClick={initiatePayment} disabled={redirectingToPay}>
+                      Try Payment Again
+                    </Button>
+                  </div>
+                )}
+                {!redirectingToPay && !payFallback && (
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Your subscription activates as soon as payment is confirmed. You can also pay later from My Profile after admin approval.
+                  </p>
+                )}
               </CardContent>
             </Card>
           )}
-          <Button asChild><Link href="/">Back to Home</Link></Button>
+          <Button asChild variant="outline"><Link href="/">Back to Home</Link></Button>
         </div>
       </PublicLayout>
     );

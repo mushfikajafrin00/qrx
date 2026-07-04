@@ -13,11 +13,12 @@ import { Database, Upload, RotateCcw, FileSpreadsheet, AlertTriangle, Eye } from
 import { parseSpreadsheet } from "@/lib/export";
 import { useToast } from "@/hooks/use-toast";
 
-// Doctors import into their own scope — doctorId is set automatically server-side.
+// Patients/appointments import into your own scope — doctorId is set automatically server-side.
+// Medicines are the exception: they're added to the shared platform-wide medicine catalog used by all doctors.
 const ENTITY_TYPES = [
   { value: "patients", label: "Patients", hint: "Columns: patientName, patientPhone, patientAge, patientGender (dedup by phone)" },
   { value: "appointments", label: "Appointments", hint: "Columns: patientName, patientPhone, appointmentDate, status" },
-  { value: "medicines", label: "Medicines", hint: "Columns: name, genericName, strength, dosageForm, manufacturer, price" },
+  { value: "medicines", label: "Medicines", hint: "Columns: brandName, genericName, strength, dosageForm, manufacturer — added to the shared catalog used by all doctors" },
 ];
 
 function statusVariant(status: string): "default" | "secondary" | "destructive" {
@@ -157,7 +158,7 @@ export default function DoctorImportPage() {
 
             <div className="rounded-md bg-amber-500/10 border border-amber-500/30 p-3 text-xs text-muted-foreground flex gap-2">
               <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
-              <span>Only CSV and Excel imports are supported. Convert your data to CSV/Excel with a header row first. Imported records are scoped to your account.</span>
+              <span>Only CSV and Excel imports are supported. Convert your data to CSV/Excel with a header row first. Patient and appointment imports are scoped to your account; medicine imports add to the shared catalog used by all doctors.</span>
             </div>
           </CardContent>
         </Card>

@@ -161,9 +161,10 @@ export default function AdminPaymentGatewaysPage() {
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2"><CreditCard className="h-6 w-6" />Payment Gateways</h1>
           <p className="text-muted-foreground text-sm mt-1">
-            Configuration for online payment gateways. These are ready for future integration with doctor subscription,
-            shop order, and banner/ad payments — no live API calls are made yet. Manual payment stays available as a
-            fallback regardless of gateway status (see System Settings → Subscription Billing).
+            Configure your live payment gateway credentials here. SSLCommerz is wired into doctor subscription
+            payments — once enabled with a valid API key and secret key below, doctors can pay online during
+            registration and from their profile. Manual payment stays available as a fallback regardless of
+            gateway status (see System Settings → Subscription Billing).
           </p>
         </div>
 
